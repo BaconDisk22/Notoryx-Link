@@ -5,7 +5,8 @@ from __future__ import annotations
 from typing import Protocol
 
 from notoryx_link.core.models import (
-    DeliveryState,
+    AdapterCapabilities,
+    DeliveryReport,
     InboundMessage,
     MessageEnvelope,
     ProtocolName,
@@ -20,6 +21,11 @@ class ProtocolAdapter(Protocol):
         """The native protocol implemented by this adapter."""
         ...
 
+    @property
+    def capabilities(self) -> AdapterCapabilities:
+        """Features implemented and verified by this adapter."""
+        ...
+
     async def connect(self) -> None:
         """Open the native device, broker, or Reticulum interface."""
         ...
@@ -28,8 +34,8 @@ class ProtocolAdapter(Protocol):
         """Return a native inbound event without assuming a destination."""
         ...
 
-    async def send(self, message: MessageEnvelope) -> DeliveryState:
-        """Send through the native API and report the strongest observed state."""
+    async def send(self, message: MessageEnvelope) -> DeliveryReport:
+        """Send through the native API and return evidence for the strongest observed state."""
         ...
 
     async def close(self) -> None:

@@ -12,5 +12,8 @@ license = { text = "Proprietary" }
 authors = [{ name = "NOTORYX" }]
 dependencies = []
 
+[project.optional-dependencies]
+meshcore = ["meshcore>=2.3.23,<3"]
+
 [tool.setuptools.packages.find]
 where = ["src"]

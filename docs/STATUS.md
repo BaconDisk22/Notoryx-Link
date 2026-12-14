@@ -1,31 +1,45 @@
 # NOTORYX LINK — Development Status
 
 **Last updated:** 2026-12-05  
-**Active branch:** dev/inbound-adapter-contract
+**Active branch:** dev/meshcore-usb-adapter
 
 ## Status summary
 
 | Area | Status | Evidence / limitation |
 |---|---|---|
-| Repository audit | COMPLETE | Initial repository tree and history inspected |
-| Protocol research baseline | IN PROGRESS | Official API entry points identified; exact dependency/version validation remains |
-| Python core package | COMPLETE | Domain models, policy, deduplication, and adapter contract |
+| Protocol-neutral core | COMPLETE | Models, routing policy, adapter contract, and unit tests |
 | Routing safety checks | COMPLETE | Explicit allowlist, expiry, loop, payload, and content-type checks |
 | Inbound/outbound boundary | IMPLEMENTED | Inbound native event is distinct from outbound routed envelope |
-| Unit tests | PENDING CI | Expanded suite includes 20 standard-library tests |
-| Python compilation | PENDING CI | Hosted workflow configured |
-| GitHub Actions workflow | PASSING ON PRIOR COMMIT | Push and pull-request runs passed after removing unused pip cache |
-| Native protocol adapters | NOT STARTED | No concrete adapter or physical-device verification |
-| Durable queue | NOT STARTED | Current deduplication is process-local only |
+| Evidence-backed delivery reports | IMPLEMENTED | Transport acceptance and protocol confirmation are separate states |
+| Adapter capability contract | IMPLEMENTED | Conservative defaults; capabilities are implementation declarations |
+| Durable deduplication | IMPLEMENTED | Optional SQLite backend persists IDs across restarts on one host |
+| MeshCore companion adapter | IMPLEMENTED, MOCK-TESTED | Official Python package API; fake-client tests; no physical radio validation |
+| MeshCore protocol ACK correlation | NOT STARTED | Send currently reports transport/API acceptance only |
+| Meshtastic adapter | NOT STARTED | Requires separate native API research and fake-backed tests |
+| Reticulum/LXMF adapter | NOT STARTED | Requires separate native API research and fake-backed tests |
+| Durable message queue | NOT STARTED | SQLite deduplication is not a durable outbound queue |
 | UI / operations console | NOT STARTED | Product UI framework not selected |
-| Physical hardware testing | BLOCKED | Requires a test radio and an available test environment |
+| Physical hardware testing | BLOCKED | Requires companion radio and repeatable test environment |
 
 ## Completed milestones
 
-- PR #1 merged to main: protocol-neutral core foundation.
-- CI runner allocation was restored after GitHub Actions billing was enabled.
-- Unused pip cache configuration was removed; hosted push and pull-request workflows passed.
-- Current milestone adds InboundMessage, preserving native provenance without requiring a destination, and updates the adapter receive contract.
+- PR #1: protocol-neutral core foundation.
+- PR #2: separate inbound events from outbound routed envelopes.
+- PR #3: durable SQLite message-ID deduplication.
+- PR #4: evidence-backed delivery reports.
+- PR #5: verified adapter capability declarations.
+- PR #6 development: optional MeshCore USB serial adapter with fake-client tests.
+
+## MeshCore adapter boundaries
+
+- Uses the official meshcore Python package as an optional dependency.
+- Subscribes to direct-contact and channel message events and starts automatic message fetching.
+- Preserves documented sender-prefix and channel-index metadata.
+- Does not invent a source message ID when the native event payload does not expose one.
+- Sends direct messages to explicit hexadecimal public keys and channel messages to explicit channel indexes.
+- Reports transport/API acceptance only; no protocol ACK is correlated yet.
+- Does not claim a verified payload ceiling.
+- Has not been tested with a physical companion radio or firmware.
 
 ## Safety invariants
 
@@ -37,9 +51,8 @@
 
 ## Next priorities
 
-1. Verify the exact current MeshCore Python package release, license, and API signatures.
-2. Implement a fake-tested MeshCore USB adapter behind an optional dependency.
-3. Map contact and channel events without inventing absent native identifiers.
-4. Map send results only to the strongest observable delivery state.
-5. Add durable queue persistence and restart recovery.
-6. Validate with physical hardware before marking the adapter COMPLETE or production-ready.
+1. Add per-message MeshCore ACK correlation using the expected ACK code returned by direct send.
+2. Add explicit delivery timeout behavior without treating timeout as successful delivery.
+3. Add physical USB companion validation and record firmware/library versions.
+4. Implement the Meshtastic adapter behind its own optional dependency.
+5. Build a durable outbound queue with expiry and restart recovery.

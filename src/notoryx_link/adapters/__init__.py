@@ -1,5 +1,5 @@
-"""Native protocol adapter contracts.
+"""Native protocol adapters."""
 
-Concrete adapters are intentionally not implemented until protocol versions,
-licenses, hardware paths, and delivery semantics are verified.
-"""
+from .meshcore import MeshCoreAdapter
+
+__all__ = ["MeshCoreAdapter"]

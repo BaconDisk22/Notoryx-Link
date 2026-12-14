@@ -6,7 +6,7 @@ NOTORYX LINK is a policy-controlled interoperability gateway project for MeshCor
 
 ## Current implementation
 
-The main branch contains the protocol-neutral Python core:
+The current development line contains the protocol-neutral Python core and the first fake-tested MeshCore companion adapter:
 
 - Outbound message envelope with source/destination provenance.
 - Separate inbound message model that does not assume a destination.
@@ -14,16 +14,17 @@ The main branch contains the protocol-neutral Python core:
 - Allow-listed cross-network routing policy.
 - Gateway-path loop prevention and message expiry checks.
 - Configurable destination payload limits.
-- In-memory message-ID deduplication.
-- Async protocol adapter contract.
-- Standard-library unit tests and GitHub Actions CI.
+- In-memory and SQLite-backed message-ID deduplication.
+- Evidence-backed delivery reports and conservative adapter capability declarations.
+- Optional MeshCore USB serial adapter using the official Python package.
+- Fake-client tests for contact/channel receive, direct/channel send, and lifecycle handling.
 
-**No native radio adapter is implemented yet. No physical hardware has been tested.** The current deduplication cache is process-local and is not durable across restarts.
+**The MeshCore adapter has not been tested against physical hardware.** Its fake-backed tests do not establish compatibility with every firmware or device. It reports transport/API acceptance only; protocol ACK correlation is not yet implemented. Payload-size limits remain unknown and are not advertised.
 
 ## Repository structure
 
 - src/notoryx_link/core: domain models, routing policy, deduplication
-- src/notoryx_link/adapters: native protocol adapter contract
+- src/notoryx_link/adapters: native protocol adapter contract and adapters
 - tests: standard-library unit tests
 - docs/research: protocol research
 - docs/architecture: engineering decisions and invariants
@@ -33,6 +34,10 @@ The main branch contains the protocol-neutral Python core:
 
 Requires Python 3.11 or newer.
 
+Install the optional MeshCore adapter dependency:
+
+    pip install -e ".[meshcore]"
+
 Run tests from the repository root:
 
     PYTHONPATH=src python -m unittest discover -s tests -v
@@ -40,6 +45,26 @@ Run tests from the repository root:
 Compile source and tests:
 
     python -m compileall -q src tests
+
+## MeshCore adapter
+
+The first adapter targets a MeshCore companion radio over USB serial. Instantiate it with the serial device path:
+
+    from notoryx_link.adapters import MeshCoreAdapter
+
+    adapter = MeshCoreAdapter("/dev/ttyUSB0")
+    await adapter.connect()
+
+Outbound destinations are explicit and protocol-native:
+
+- contact:<hex-public-key> for a direct message
+- channel:<index> for a channel message
+
+The adapter accepts UTF-8 text payloads only. It preserves contact sender prefixes and channel indexes on receive. The current event API does not provide a stable source message identifier in the documented receive payloads, so the adapter leaves that field unset rather than fabricating one.
+
+Always close the adapter when finished:
+
+    await adapter.close()
 
 ## Safety and interoperability principles
 
@@ -56,6 +81,7 @@ Compile source and tests:
 - [Interoperability matrix](docs/research/INTEROPERABILITY_MATRIX.md)
 - [Research plan](docs/research/RESEARCH_PLAN.md)
 - [Core foundation and next gates](docs/architecture/CORE_FOUNDATION.md)
+- [MeshCore adapter design and limits](docs/architecture/MESHCORE_ADAPTER.md)
 - [Development status](docs/STATUS.md)
 
 ## Roadmap
@@ -63,8 +89,9 @@ Compile source and tests:
 1. **Core foundation:** domain models, policy, deduplication, adapter contract, tests, and CI.
 2. **Adapter boundary:** distinct inbound events and outbound routed envelopes, with provenance preserved.
 3. **MeshCore adapter:** optional native dependency, fake-backed tests, and explicit delivery-state mapping.
-4. **Durable gateway:** persistent queue, expiry, restart recovery, and bounded retry policy.
-5. **Physical interoperability lab:** test real devices and record reproducible evidence.
-6. **Operational interface:** connection health, queue state, message provenance, diagnostics, and privacy disclosures.
+4. **Delivery confirmation:** correlate MeshCore ACK codes to individual outbound messages.
+5. **Durable gateway:** persistent queue, expiry, restart recovery, and bounded retry policy.
+6. **Physical interoperability lab:** test real devices and record reproducible evidence.
+7. **Operational interface:** connection health, queue state, message provenance, diagnostics, and privacy disclosures.
 
 See [GitHub Actions](../../actions) for automated validation.

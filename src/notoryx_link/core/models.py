@@ -129,3 +129,54 @@ class MessageEnvelope:
 class RouteDecision:
     allowed: bool
     reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class DeliveryReport:
+    """Evidence-backed delivery state returned by a native adapter.
+
+    A transport/API acceptance is distinct from a protocol acknowledgement.
+    The booleans make the evidence required for stronger states explicit.
+    """
+
+    state: DeliveryState
+    observed_at: datetime
+    transport_accepted: bool = False
+    protocol_acknowledged: bool = False
+    native_message_id: str | None = None
+    detail: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.observed_at.tzinfo is None or self.observed_at.utcoffset() is None:
+            raise ValueError("observed_at must be timezone-aware")
+        if self.state in (
+            DeliveryState.TRANSPORT_ACCEPTED,
+            DeliveryState.PROTOCOL_CONFIRMED,
+        ) and not self.transport_accepted:
+            raise ValueError("accepted delivery states require transport_accepted")
+        if self.state is DeliveryState.PROTOCOL_CONFIRMED:
+            if not self.protocol_acknowledged:
+                raise ValueError("protocol confirmation requires an acknowledgement")
+        elif self.protocol_acknowledged:
+            raise ValueError("protocol acknowledgement requires protocol_confirmed state")
+        if self.native_message_id is not None and not self.native_message_id.strip():
+            raise ValueError("native_message_id must be None or non-empty")
+
+
+@dataclass(frozen=True, slots=True)
+class AdapterCapabilities:
+    """Declared native features an adapter has implemented and verified.
+
+    Capabilities describe the adapter implementation, not a universal
+    guarantee of the underlying radio network or remote peer.
+    """
+
+    can_receive: bool = False
+    can_send_direct: bool = False
+    can_send_channel: bool = False
+    supports_delivery_acknowledgement: bool = False
+    max_payload_bytes: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.max_payload_bytes is not None and self.max_payload_bytes <= 0:
+            raise ValueError("max_payload_bytes must be positive or None")
