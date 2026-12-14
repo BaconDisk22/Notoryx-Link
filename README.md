@@ -95,3 +95,7 @@ Always close the adapter when finished:
 7. **Operational interface:** connection health, queue state, message provenance, diagnostics, and privacy disclosures.
 
 See [GitHub Actions](../../actions) for automated validation.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
