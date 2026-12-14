@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "notoryx-link"
+version = "0.1.0"
+description = "Protocol-neutral interoperability gateway foundation for NOTORYX LINK"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+authors = [{ name = "NOTORYX" }]
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
