@@ -44,6 +44,9 @@ This separation prevents an adapter from inventing routing intent and prevents m
 
 ## Deliberate non-claims
 
+This list describes the first core milestone. See [STATUS](../STATUS.md) for the
+current state.
+
 - No real MeshCore, Meshtastic, or Reticulum adapter is implemented yet.
 - No physical radio connection has been tested.
 - No durable queue or multi-process deduplication exists yet.

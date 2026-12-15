@@ -1,7 +1,7 @@
 # NOTORYX LINK — Development Status
 
-**Last updated:** 2026-12-05  
-**Active branch:** dev/meshcore-usb-adapter
+**Last updated:** 2026-12-14  
+**Version:** 0.1.0a2
 
 ## Status summary
 
@@ -14,10 +14,10 @@
 | Adapter capability contract | IMPLEMENTED | Conservative defaults; capabilities are implementation declarations |
 | Durable deduplication | IMPLEMENTED | Optional SQLite backend persists IDs across restarts on one host |
 | MeshCore companion adapter | IMPLEMENTED, MOCK-TESTED | Official Python package API; fake-client tests; no physical radio validation |
-| MeshCore protocol ACK correlation | NOT STARTED | Send currently reports transport/API acceptance only |
+| MeshCore protocol ACK correlation | IMPLEMENTED, MOCK-TESTED | MeshCoreAckAdapter, direct messages only |
 | Meshtastic adapter | NOT STARTED | Requires separate native API research and fake-backed tests |
 | Reticulum/LXMF adapter | NOT STARTED | Requires separate native API research and fake-backed tests |
-| Durable message queue | NOT STARTED | SQLite deduplication is not a durable outbound queue |
+| Durable message queue | IMPLEMENTED | SQLite queue with leases, retry schedule and dead letters; no background service yet |
 | UI / operations console | NOT STARTED | Product UI framework not selected |
 | Physical hardware testing | BLOCKED | Requires companion radio and repeatable test environment |
 
@@ -28,7 +28,10 @@
 - PR #3: durable SQLite message-ID deduplication.
 - PR #4: evidence-backed delivery reports.
 - PR #5: verified adapter capability declarations.
-- PR #6 development: optional MeshCore USB serial adapter with fake-client tests.
+- PR #6: optional MeshCore USB serial adapter with fake-client tests.
+- PRs #7 to #13: ACK registry and adapter, outbound queue, dispatcher, retry policy and saved retry schedule.
+
+These numbers refer to the previous repository. Its later work (PRs 14 to 50) was not recovered.
 
 ## MeshCore adapter boundaries
 
@@ -37,7 +40,7 @@
 - Preserves documented sender-prefix and channel-index metadata.
 - Does not invent a source message ID when the native event payload does not expose one.
 - Sends direct messages to explicit hexadecimal public keys and channel messages to explicit channel indexes.
-- Reports transport/API acceptance only; no protocol ACK is correlated yet.
+- MeshCoreAdapter reports transport/API acceptance only. MeshCoreAckAdapter correlates ACKs for direct messages.
 - Does not claim a verified payload ceiling.
 - Has not been tested with a physical companion radio or firmware.
 
@@ -51,8 +54,6 @@
 
 ## Next priorities
 
-1. Add per-message MeshCore ACK correlation using the expected ACK code returned by direct send.
-2. Add explicit delivery timeout behavior without treating timeout as successful delivery.
-3. Add physical USB companion validation and record firmware/library versions.
-4. Implement the Meshtastic adapter behind its own optional dependency.
-5. Build a durable outbound queue with expiry and restart recovery.
+1. Add physical USB companion validation and record firmware/library versions.
+2. Rebuild queue maintenance, the background dispatch service and transport recovery.
+3. Implement the Meshtastic adapter behind its own optional dependency.

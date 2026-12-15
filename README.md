@@ -1,12 +1,12 @@
 # NOTORYX LINK
 
-**Status:** Early engineering foundation — not production-ready.
+**Status:** Early alpha (0.1.0a2), not production-ready. This is a Python library; there is no gateway program to run yet.
 
 NOTORYX LINK is a policy-controlled interoperability gateway project for MeshCore, Meshtastic, and Reticulum/LXMF. It preserves each network's native identity, security model, payload semantics, and delivery guarantees rather than assuming the protocols are interchangeable.
 
 ## Current implementation
 
-The current development line contains the protocol-neutral Python core and the first fake-tested MeshCore companion adapter:
+This version contains the protocol-neutral Python core, a fake-tested MeshCore companion adapter and the outbound delivery pipeline:
 
 - Outbound message envelope with source/destination provenance.
 - Separate inbound message model that does not assume a destination.
@@ -17,9 +17,12 @@ The current development line contains the protocol-neutral Python core and the f
 - In-memory and SQLite-backed message-ID deduplication.
 - Evidence-backed delivery reports and conservative adapter capability declarations.
 - Optional MeshCore USB serial adapter using the official Python package.
+- MeshCore ACK correlation for direct messages (MeshCoreAckAdapter).
+- Durable SQLite outbound queue with recovery leases and dead-letter storage.
+- Queue dispatcher with bounded retries and a saved retry schedule.
 - Fake-client tests for contact/channel receive, direct/channel send, and lifecycle handling.
 
-**The MeshCore adapter has not been tested against physical hardware.** Its fake-backed tests do not establish compatibility with every firmware or device. It reports transport/API acceptance only; protocol ACK correlation is not yet implemented. Payload-size limits remain unknown and are not advertised.
+**The MeshCore adapter has not been tested against physical hardware.** Its fake-backed tests do not establish compatibility with every firmware or device. MeshCoreAdapter reports transport/API acceptance only. MeshCoreAckAdapter also reports protocol confirmation for direct messages when a matching ACK arrives; channel messages have no ACK evidence. There is no Meshtastic or Reticulum adapter yet. Payload-size limits remain unknown and are not advertised.
 
 ## Repository structure
 

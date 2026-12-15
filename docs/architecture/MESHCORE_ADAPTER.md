@@ -42,6 +42,9 @@ library exposes expected ACK data and an ACK event/wait API for direct messages,
 but this first adapter does not yet correlate those ACKs to individual
 NOTORYX LINK message IDs. Therefore it never reports PROTOCOL_CONFIRMED.
 
+MeshCoreAckAdapter extends this adapter. It matches the expected ACK code for
+each direct message and reports PROTOCOL_CONFIRMED only when that ACK arrives.
+
 ## Lifecycle
 
 connect() opens the serial companion, subscribes to direct and channel events,
