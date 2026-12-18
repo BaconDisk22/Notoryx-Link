@@ -1,7 +1,7 @@
 # NOTORYX LINK — Development Status
 
 **Last updated:** 2026-12-14  
-**Version:** 0.1.0a2
+**Version:** 0.1.0a3
 
 ## Status summary
 
@@ -18,9 +18,9 @@
 | Meshtastic adapter | NOT STARTED | Requires separate native API research and fake-backed tests |
 | Reticulum/LXMF adapter | NOT STARTED | Requires separate native API research and fake-backed tests |
 | Durable message queue | IMPLEMENTED | SQLite queue with leases, retry schedule and dead letters |
-| Queue maintenance | IMPLEMENTED, UNRELEASED | Expiry to dead letters, lease recovery, dead letter pruning, stats |
-| Background dispatch service | IMPLEMENTED, UNRELEASED | Batches, maintenance timer, error backoff, clean stop, health counters |
-| Transport recovery | IMPLEMENTED, MOCK-TESTED, UNRELEASED | ReconnectingAdapter rebuilds the adapter after a drop; not tested with a real unplugged radio |
+| Queue maintenance | IMPLEMENTED | Expiry to dead letters, lease recovery, dead letter pruning, stats |
+| Background dispatch service | IMPLEMENTED | Batches, maintenance timer, error backoff, clean stop, health counters |
+| Transport recovery | IMPLEMENTED, MOCK-TESTED | ReconnectingAdapter rebuilds the adapter after a drop; not tested with a real unplugged radio |
 | UI / operations console | NOT STARTED | Product UI framework not selected |
 | Physical hardware testing | BLOCKED | Requires companion radio and repeatable test environment |
 
@@ -33,7 +33,7 @@
 - PR #5: verified adapter capability declarations.
 - PR #6: optional MeshCore USB serial adapter with fake-client tests.
 - PRs #7 to #13: ACK registry and adapter, outbound queue, dispatcher, retry policy and saved retry schedule.
-- Rebuilt after v0.1.0a2: queue maintenance, background dispatch service, transport recovery. These are new code written from the old plan, not the lost originals.
+- Rebuilt for v0.1.0a3: queue maintenance, background dispatch service, transport recovery. These are new code written from the old plan, not the lost originals.
 
 These numbers refer to the previous repository. Its later work (PRs 14 to 50) was not recovered.
 

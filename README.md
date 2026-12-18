@@ -1,6 +1,6 @@
 # NOTORYX LINK
 
-**Status:** Early alpha (0.1.0a2), not production-ready. This is a Python library; there is no gateway program to run yet.
+**Status:** Early alpha (0.1.0a3), not production-ready. This is a Python library; there is no gateway program to run yet.
 
 NOTORYX LINK is a policy-controlled interoperability gateway project for MeshCore, Meshtastic, and Reticulum/LXMF. It preserves each network's native identity, security model, payload semantics, and delivery guarantees rather than assuming the protocols are interchangeable.
 
@@ -54,7 +54,7 @@ Compile source and tests:
 
 ## Running the delivery pipeline
 
-Unreleased: these pieces are on main, not yet in a published version.
+Added in 0.1.0a3.
 
     import asyncio
     from notoryx_link.adapters import MeshCoreAdapter, ReconnectingAdapter
