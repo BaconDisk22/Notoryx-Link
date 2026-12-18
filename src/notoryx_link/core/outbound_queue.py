@@ -27,6 +27,19 @@ class DeadLetter:
     failed_at: float
 
 
+@dataclass(frozen=True)
+class QueueStats:
+    ready: int
+    scheduled: int
+    inflight: int
+    dead_letters: int
+    oldest_age_seconds: Optional[float]
+
+    @property
+    def total(self) -> int:
+        return self.ready + self.scheduled + self.inflight
+
+
 class SQLiteOutboundQueue:
     """A single-host durable queue safe for concurrent SQLite connections."""
 
@@ -166,6 +179,88 @@ class SQLiteOutboundQueue:
             )
             connection.commit()
             return True
+
+    def expire_due(self, *, now: float) -> int:
+        """Move expired messages to dead letters instead of deleting them.
+
+        Inflight items are only moved once their lease has run out, so a send
+        that is still in progress is never pulled out from under its worker.
+        """
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            where = """
+                expires_at IS NOT NULL AND expires_at <= ?
+                AND (status = 'pending' OR lease_until <= ?)
+            """
+            connection.execute(f"""
+                INSERT OR REPLACE INTO outbound_dead_letters
+                    (message_id, payload, created_at, expires_at, attempts, reason, failed_at)
+                SELECT message_id, payload, created_at, expires_at, attempts,
+                       'message expired before delivery', ?
+                FROM outbound_queue WHERE {where}
+            """, (now, now, now))
+            cursor = connection.execute(
+                f"DELETE FROM outbound_queue WHERE {where}", (now, now)
+            )
+            connection.commit()
+            return cursor.rowcount
+
+    def recover_expired_leases(self, *, now: float) -> int:
+        """Return inflight items whose worker lease ran out to the pending state."""
+        with self._connect() as connection:
+            cursor = connection.execute("""
+                UPDATE outbound_queue
+                SET status = 'pending', lease_until = NULL
+                WHERE status = 'inflight' AND lease_until <= ?
+            """, (now,))
+            return cursor.rowcount
+
+    def purge_dead_letters(self, *, failed_before: float) -> int:
+        """Delete dead letters that failed before the given time."""
+        with self._connect() as connection:
+            cursor = connection.execute(
+                "DELETE FROM outbound_dead_letters WHERE failed_at < ?",
+                (failed_before,),
+            )
+            return cursor.rowcount
+
+    def dead_letters(self, *, limit: int = 100) -> list[DeadLetter]:
+        """Return the most recent dead letters, newest first."""
+        if limit <= 0:
+            raise ValueError("limit must be positive")
+        with self._connect() as connection:
+            rows = connection.execute("""
+                SELECT message_id, payload, created_at, expires_at, attempts, reason, failed_at
+                FROM outbound_dead_letters
+                ORDER BY failed_at DESC, message_id
+                LIMIT ?
+            """, (limit,)).fetchall()
+        return [
+            DeadLetter(r[0], bytes(r[1]), r[2], r[3], r[4], r[5], r[6]) for r in rows
+        ]
+
+    def stats(self, *, now: float) -> QueueStats:
+        """Count queue items by state for health reporting."""
+        with self._connect() as connection:
+            row = connection.execute("""
+                SELECT
+                    COALESCE(SUM(status = 'pending' AND available_at <= ?), 0),
+                    COALESCE(SUM(status = 'pending' AND available_at > ?), 0),
+                    COALESCE(SUM(status = 'inflight'), 0),
+                    MIN(created_at)
+                FROM outbound_queue
+            """, (now, now)).fetchone()
+            dead = connection.execute(
+                "SELECT COUNT(*) FROM outbound_dead_letters"
+            ).fetchone()[0]
+        oldest = row[3]
+        return QueueStats(
+            ready=int(row[0]),
+            scheduled=int(row[1]),
+            inflight=int(row[2]),
+            dead_letters=int(dead),
+            oldest_age_seconds=None if oldest is None else max(0.0, now - oldest),
+        )
 
     def dead_letter_count(self) -> int:
         with self._connect() as connection:
