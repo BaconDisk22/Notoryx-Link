@@ -15,7 +15,7 @@
 | Durable deduplication | IMPLEMENTED | Optional SQLite backend persists IDs across restarts on one host |
 | MeshCore companion adapter | IMPLEMENTED, MOCK-TESTED | Official Python package API; fake-client tests; no physical radio validation |
 | MeshCore protocol ACK correlation | IMPLEMENTED, MOCK-TESTED | MeshCoreAckAdapter, direct messages only |
-| Meshtastic adapter | NOT STARTED | Requires separate native API research and fake-backed tests |
+| Meshtastic adapter | IMPLEMENTED, MOCK-TESTED, UNRELEASED | USB serial; text send and receive; no ACK; 233 byte limit; not tested with a physical radio |
 | Reticulum/LXMF adapter | NOT STARTED | Requires separate native API research and fake-backed tests |
 | Durable message queue | IMPLEMENTED | SQLite queue with leases, retry schedule and dead letters |
 | Queue maintenance | IMPLEMENTED | Expiry to dead letters, lease recovery, dead letter pruning, stats |
@@ -33,6 +33,7 @@
 - PR #5: verified adapter capability declarations.
 - PR #6: optional MeshCore USB serial adapter with fake-client tests.
 - PRs #7 to #13: ACK registry and adapter, outbound queue, dispatcher, retry policy and saved retry schedule.
+- Meshtastic components from old PRs 44 to 48 restored from a recovery archive (not byte for byte verified), then joined into MeshtasticAdapter with fixes for numeric sender ids, channel 0 broadcasts and oversize payloads.
 - Rebuilt for v0.1.0a3: queue maintenance, background dispatch service, transport recovery. These are new code written from the old plan, not the lost originals.
 
 These numbers refer to the previous repository. Its later work (PRs 14 to 50) was not recovered.
@@ -60,4 +61,4 @@ These numbers refer to the previous repository. Its later work (PRs 14 to 50) wa
 
 1. Add physical USB companion validation and record firmware/library versions.
 2. Test an unplugged and replugged radio with ReconnectingAdapter.
-3. Implement the Meshtastic adapter behind its own optional dependency.
+3. Test the Meshtastic adapter with a physical radio, then a MeshCore to Meshtastic bridge on real hardware.

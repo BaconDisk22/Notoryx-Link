@@ -14,6 +14,7 @@ dependencies = []
 
 [project.optional-dependencies]
 meshcore = ["meshcore>=2.3.23,<3"]
+meshtastic = ["meshtastic>=2.5,<3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

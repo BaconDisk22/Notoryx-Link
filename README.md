@@ -25,7 +25,7 @@ This version contains the protocol-neutral Python core, a fake-tested MeshCore c
 - ReconnectingAdapter, which rebuilds an adapter after its connection drops, with backoff.
 - Fake-client tests for contact/channel receive, direct/channel send, and lifecycle handling.
 
-**The MeshCore adapter has not been tested against physical hardware.** Its fake-backed tests do not establish compatibility with every firmware or device. MeshCoreAdapter reports transport/API acceptance only. MeshCoreAckAdapter also reports protocol confirmation for direct messages when a matching ACK arrives; channel messages have no ACK evidence. There is no Meshtastic or Reticulum adapter yet. Payload-size limits remain unknown and are not advertised.
+**The MeshCore adapter has not been tested against physical hardware.** Its fake-backed tests do not establish compatibility with every firmware or device. MeshCoreAdapter reports transport/API acceptance only. MeshCoreAckAdapter also reports protocol confirmation for direct messages when a matching ACK arrives; channel messages have no ACK evidence. MeshCore payload-size limits remain unknown and are not advertised. There is no Reticulum adapter yet.
 
 ## Repository structure
 
@@ -95,6 +95,30 @@ The adapter accepts UTF-8 text payloads only. It preserves contact sender prefix
 Always close the adapter when finished:
 
     await adapter.close()
+
+## Meshtastic adapter
+
+Unreleased: on main, not yet in a published version.
+
+Connects to a Meshtastic radio over USB serial. Install the optional dependency first:
+
+    pip install -e ".[meshtastic]"
+
+The `meshtastic` package is licensed GPL-3.0. It is an optional extra that you install yourself; it is not bundled with NOTORYX LINK.
+
+    from notoryx_link.adapters import MeshtasticAdapter, ReconnectingAdapter
+
+    radio = ReconnectingAdapter(lambda: MeshtasticAdapter("/dev/ttyUSB0"))
+    await radio.connect()
+
+Destinations are explicit, never an implicit broadcast:
+
+- node:!xxxxxxxx for a direct message (eight hex digits)
+- channel:0 to channel:7 for a channel message
+
+Text only, up to 233 bytes (the library's limit); longer messages are rejected before sending. No Meshtastic ACK is requested, so a send is reported as accepted by the radio, not as delivered. Received text keeps the sender id, channel (none for direct messages), packet id and receive time. If the USB link drops, receive raises ConnectionError after returning anything already queued, and ReconnectingAdapter rebuilds the connection.
+
+**Not tested with a physical Meshtastic radio.** The tests use fake radios, plus one check against the real Meshtastic message system with a stand-in device.
 
 ## Safety and interoperability principles
 
