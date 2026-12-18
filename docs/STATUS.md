@@ -1,7 +1,7 @@
 # NOTORYX LINK — Development Status
 
 **Last updated:** 2026-12-14  
-**Version:** 0.1.0a3
+**Version:** 0.1.0a4
 
 ## Status summary
 
@@ -15,7 +15,7 @@
 | Durable deduplication | IMPLEMENTED | Optional SQLite backend persists IDs across restarts on one host |
 | MeshCore companion adapter | IMPLEMENTED, MOCK-TESTED | Official Python package API; fake-client tests; no physical radio validation |
 | MeshCore protocol ACK correlation | IMPLEMENTED, MOCK-TESTED | MeshCoreAckAdapter, direct messages only |
-| Meshtastic adapter | IMPLEMENTED, MOCK-TESTED, UNRELEASED | USB serial; text send and receive; no ACK; 233 byte limit; not tested with a physical radio |
+| Meshtastic adapter | IMPLEMENTED, MOCK-TESTED | USB serial; text send and receive; no ACK; 233 byte limit; not tested with a physical radio |
 | Reticulum/LXMF adapter | NOT STARTED | Requires separate native API research and fake-backed tests |
 | Durable message queue | IMPLEMENTED | SQLite queue with leases, retry schedule and dead letters |
 | Queue maintenance | IMPLEMENTED | Expiry to dead letters, lease recovery, dead letter pruning, stats |
