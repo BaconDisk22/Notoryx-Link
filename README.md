@@ -20,6 +20,9 @@ This version contains the protocol-neutral Python core, a fake-tested MeshCore c
 - MeshCore ACK correlation for direct messages (MeshCoreAckAdapter).
 - Durable SQLite outbound queue with recovery leases and dead-letter storage.
 - Queue dispatcher with bounded retries and a saved retry schedule.
+- Queue maintenance: expired messages kept as dead letters, stuck leases recovered, old dead letters pruned, queue stats.
+- Background dispatch service that sends in batches, runs maintenance on a timer and keeps running after errors.
+- ReconnectingAdapter, which rebuilds an adapter after its connection drops, with backoff.
 - Fake-client tests for contact/channel receive, direct/channel send, and lifecycle handling.
 
 **The MeshCore adapter has not been tested against physical hardware.** Its fake-backed tests do not establish compatibility with every firmware or device. MeshCoreAdapter reports transport/API acceptance only. MeshCoreAckAdapter also reports protocol confirmation for direct messages when a matching ACK arrives; channel messages have no ACK evidence. There is no Meshtastic or Reticulum adapter yet. Payload-size limits remain unknown and are not advertised.
@@ -48,6 +51,30 @@ Run tests from the repository root:
 Compile source and tests:
 
     python -m compileall -q src tests
+
+## Running the delivery pipeline
+
+Unreleased: these pieces are on main, not yet in a published version.
+
+    import asyncio
+    from notoryx_link.adapters import MeshCoreAdapter, ReconnectingAdapter
+    from notoryx_link.core.dispatch_service import DispatchService
+    from notoryx_link.core.outbound_queue import SQLiteOutboundQueue
+    from notoryx_link.core.queue_dispatcher import OutboundQueueDispatcher
+    from notoryx_link.core.queue_maintenance import QueueMaintenance
+
+    queue = SQLiteOutboundQueue("outbound.sqlite3")
+    radio = ReconnectingAdapter(lambda: MeshCoreAdapter("/dev/ttyUSB0"))
+    service = DispatchService(
+        OutboundQueueDispatcher(queue, decode=my_decode, dispatch=radio.send),
+        maintenance=QueueMaintenance(queue),
+    )
+    task = service.start()
+    ...
+    await service.stop()
+    await radio.close()
+
+`my_decode` turns the stored bytes back into a `MessageEnvelope`; the library does not pick a storage format for you. While the radio is unplugged, sends come back as FAILED and the queue retries them later, so nothing is lost unless a message expires or runs out of attempts. Both cases end up in the dead letter table.
 
 ## MeshCore adapter
 
